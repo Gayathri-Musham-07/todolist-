@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do List App</title>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f6f7;
+        }
+
+        .header {
+            background: #2386c8;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 700px;
+            margin: 40px auto;
+        }
+
+        .task-input {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .buttons {
+            display: none; /* hidden initially */
+            gap: 10px;
+            margin: 15px 0 25px;
+        }
+
+        .buttons button {
+            flex: 1;
+            padding: 12px;
+            font-size: 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #e0e0e0;
+            transition: background 0.3s;
+        }
+
+        .buttons button:hover {
+            background: #cfd8dc;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: none; /* hidden initially */
+        }
+
+        li {
+            background: white;
+            padding: 14px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .actions i {
+            margin-left: 15px;
+            cursor: pointer;
+            color: #555;
+            display: none;
+        }
+
+        li:hover .actions i {
+            display: inline;
+        }
+
+        .fa-pen:hover { color: #2e7d32; }
+        .fa-trash:hover { color: #c62828; }
+
+        .empty {
+            text-align: center;
+            color: #888;
+            margin-top: 40px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">To-Do List App</div>
+
+<div class="container">
+
+    <input type="text" id="taskInput" class="task-input"
+           placeholder="Write your task here..."
+           onkeydown="if(event.key==='Enter') addTask()">
+
+    <div id="buttons" class="buttons">
+        <button onclick="clearAll()">Clear all tasks</button>
+        <button onclick="clearCompleted()">Clear completed tasks</button>
+    </div>
+
+    <div id="emptyState" class="empty">No tasks yet</div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    function updateUI() {
+        const list = document.getElementById("taskList");
+        const buttons = document.getElementById("buttons");
+        const empty = document.getElementById("emptyState");
+
+        const hasTasks = list.children.length > 0;
+
+        buttons.style.display = hasTasks ? "flex" : "none";
+        list.style.display = hasTasks ? "block" : "none";
+        empty.style.display = hasTasks ? "none" : "block";
+    }
+
+    function addTask() {
+        const input = document.getElementById("taskInput");
+        const text = input.value.trim();
+        if (!text) return;
+
+        const li = document.createElement("li");
+
+        li.innerHTML = `
+            <div class="task-left">
+                <input type="checkbox" onclick="toggleComplete(this)">
+                <span>${text}</span>
+            </div>
+            <div class="actions">
+                <i class="fas fa-pen" onclick="editTask(this)"></i>
+                <i class="fas fa-trash" onclick="deleteTask(this)"></i>
+            </div>
+        `;
+
+        document.getElementById("taskList").appendChild(li);
+        input.value = "";
+        updateUI();
+    }
+
+    function toggleComplete(cb) {
+        cb.nextElementSibling.classList.toggle("completed");
+    }
+
+    function editTask(icon) {
+        const span = icon.closest("li").querySelector("span");
+        const updated = prompt("Edit task", span.textContent);
+        if (updated && updated.trim()) {
+            span.textContent = updated;
+        }
+    }
+
+    function deleteTask(icon) {
+        icon.closest("li").remove();
+        updateUI();
+    }
+
+    function clearAll() {
+        document.getElementById("taskList").innerHTML = "";
+        updateUI();
+    }
+
+    function clearCompleted() {
+        document.querySelectorAll("#taskList li").forEach(task => {
+            if (task.querySelector("input").checked) {
+                task.remove();
+            }
+        });
+        updateUI();
+    }
+
+    // initial UI state
+    updateUI();
+</script>
+
+</body>
+</html>
